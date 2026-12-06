@@ -8,37 +8,6 @@ PORT = 5001
 #  central storage location
 os.makedirs('shared_files', exist_ok=True) 
 
-# start server
-server = socket.socket(
-    socket.AF_INET, #ipv4
-    socket.SOCK_STREAM #tcp
-)
-server.bind((HOST,PORT))
-server.listen()
-print("Server is running on port ", PORT)
-
-try:
-   while True:
-     loader = Loader('Waiting for clients...', 'Client connected!').start()
-     client, address = server.accept()
-     loader.stop()
-     print("Connected: ", address)
-
-     thread = threading.Thread(
-        target = handle_client,
-        args=(client,),
-        daemon=True
-      )
-     
-     thread.start()
-
-except KeyboardInterrupt:
-  loader.done=True
-  print("\n Server stopped")
-finally:
-  server.close()
-
-
 #this function handles client requests for each thread
 def handle_client(client):
     #create a binary file reader with the socket
@@ -127,3 +96,36 @@ def handle_client(client):
     reader.close()
     client.close()
     print("CLIENT DISCONNECTED")
+
+
+# start server
+server = socket.socket(
+    socket.AF_INET, #ipv4
+    socket.SOCK_STREAM #tcp
+)
+server.bind((HOST,PORT))
+server.listen()
+print("Server is running on port ", PORT)
+
+try:
+   while True:
+     loader = Loader('Waiting for clients...', 'Client connected!').start()
+     client, address = server.accept() #returns socket (client) and tuple (ip and port)
+     loader.stop()
+     print("Connected: ", address)
+
+     #multithreading to allow multiple hosts
+     thread = threading.Thread(
+        target = handle_client, #thread will run this function
+        args=(client,), #it will pass tuple of a client  
+        daemon=True #background thread
+      )
+     
+     thread.start()
+
+except KeyboardInterrupt:
+  loader.done=True
+  print("\n Server stopped")
+finally:
+  server.close()
+
