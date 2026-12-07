@@ -60,7 +60,7 @@ def handle_client(client):
                os.remove(path)
                print("ERROR| UPLOAD INTURRUPTED")
                break
-             client.sendall(b"UPLOAD SUCCESSFUL")
+             client.sendall(b"UPLOAD SUCCESSFUL\n")
 
 
              #DOWNLOAD FILES
