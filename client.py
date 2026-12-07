@@ -1,4 +1,8 @@
 import socket
+import time
+
+from Transfer.upload import upload_file
+from Transfer.download import download_file
 
 SERVER_PORT = 5001  # the same port the server listens on
 
@@ -56,6 +60,9 @@ def main():
     try:
         while True:  # main loop: runs until the user types QUIT
             user_input = input("\n> ").strip()
+            # start of the timer: the moment the user entered the command
+            command_time = time.perf_counter()
+
             if not user_input:  # user just pressed Enter
                 continue
 
@@ -74,13 +81,14 @@ def main():
                 if not argument:
                     print("Usage: UPLOAD <local path>")
                 else:
-                    print("UPLOAD is not connected yet (Person 2's part).")
+                    # strip('"') removes quotes added when a path is pasted
+                    upload_file(sock, reader, argument.strip('"'), command_time)
 
             elif command == "DOWNLOAD":
                 if not argument:
                     print("Usage: DOWNLOAD <filename>")
                 else:
-                    print("DOWNLOAD is not connected yet (Person 2's part).")
+                    download_file(sock, reader, argument, command_time)
 
             elif command == "QUIT":
                 sock.sendall(b"QUIT\n")  # say goodbye to the server
@@ -90,8 +98,8 @@ def main():
             else:
                 print("Unknown command. Type HELP to see the commands.")
 
-    except (ConnectionError, OSError):
-        print("Connection to the server was lost.")
+    except (ConnectionError, OSError) as error:
+        print(f"Connection problem: {error}")
     except ValueError:
         print("The server sent an unexpected reply.")
     except (KeyboardInterrupt, EOFError):
