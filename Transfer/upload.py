@@ -14,7 +14,7 @@ def upload_file(client_socket, reader, file_path, command_time):
     filename = os.path.basename(file_path)
 
     # Check if the filename contains invalid characters
-    if not filename or any(c in filename for c in ("|", "\n", "\r")):
+    if not filename or any(c in filename for c in ("|", "\n")):
         print("Error: Invalid filename.")
         return False
 
