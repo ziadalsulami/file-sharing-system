@@ -10,7 +10,7 @@ def download_file(client_socket, reader, filename, command_time):
     if (
         not filename
         or filename != os.path.basename(filename)
-        or any(c in filename for c in ("|", "\n", "\r", "\\"))
+        or any(c in filename for c in ("|", "\n", "\\"))
     ):
         print("Error: Invalid filename.")
         return False
